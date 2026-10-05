@@ -1,0 +1,46 @@
+# AEGIS — AI Artifact Neutralizer
+# Dashboard: http://127.0.0.1:8765   (bound to localhost only)
+#
+# HOST_ROOT controls what gets scanned:
+#   Linux:          HOST_ROOT=/            (whole machine)
+#   macOS:          HOST_ROOT=/Users       (Docker Desktop can only share user dirs)
+#   Windows:        HOST_ROOT=C:\          (Docker Desktop), or /mnt/c from inside WSL
+# Settings can live in a .env file next to this one; see .env.example.
+services:
+  aegis:
+    build: .
+    image: aegis:1.0.0
+    container_name: aegis
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8765:8765"
+    environment:
+      AEGIS_ROOT: /host
+      AEGIS_READ_ONLY: "${AEGIS_READ_ONLY:-0}"   # 1 = report only, no actions
+      AEGIS_TOKEN: "${AEGIS_TOKEN:-}"            # optional API token
+      AEGIS_EXCLUDE: "${AEGIS_EXCLUDE:-}"        # colon-separated container paths to skip
+      AEGIS_ALLOWED_HOSTS: "${AEGIS_ALLOWED_HOSTS:-}"  # extra Host names to answer to (default: localhost only)
+      AEGIS_KEEP_SCANS: "${AEGIS_KEEP_SCANS:-20}"
+    volumes:
+      # :rw is required for quarantine / disable / delete / hosts-file blocking.
+      # Change to :ro for a scan-only deployment.
+      - "${HOST_ROOT:-/}:/host:rw"
+      - aegis-data:/data
+    # See host processes and listening sockets (Linux hosts).
+    pid: host
+    network_mode: bridge
+    cap_drop: [ALL]
+    cap_add:
+      - DAC_READ_SEARCH   # read files regardless of owner
+      - DAC_OVERRIDE      # move/rename files owned by other users
+      - FOWNER            # chmod quarantined payloads
+      - CHOWN             # restore original ownership
+      - KILL              # stop AI processes
+      - SYS_PTRACE        # read other processes' cmdline / open files
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs: [/tmp]
+
+volumes:
+  aegis-data:

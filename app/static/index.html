@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>AEGIS · AI Artifact Neutralizer</title>
+<link rel="stylesheet" href="/static/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 4 7v8c0 7.5 5.1 13.6 12 15 6.9-1.4 12-7.5 12-15V7z' fill='%230B6E6E'/%3E%3Cpath d='M11 16.5 14.5 20 21 12' stroke='white' stroke-width='2.6' fill='none'/%3E%3C/svg%3E">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-overview" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
+  <symbol id="i-findings" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/><path d="M11 8v3.5M11 14h.01"/></symbol>
+  <symbol id="i-vault" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="3.2"/><path d="M12 8.8V7M12 17v-1.8M15.2 12H17M7 12h1.8"/></symbol>
+  <symbol id="i-network" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.5 5.3 3.5 8.5s-1.1 6.1-3.5 8.5c-2.4-2.4-3.5-5.3-3.5-8.5S9.6 5.9 12 3.5z"/><path d="m5.5 18.5 13-13"/></symbol>
+  <symbol id="i-audit" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14.5 3v4.5H19M9 12h7M9 15.5h7M9 8.5h3"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M4 12h16"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+  <symbol id="i-theme" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></symbol>
+  <symbol id="i-empty" viewBox="0 0 24 24"><path d="M12 3 5 6v5.5c0 4.6 3 8.4 7 9.5 4-1.1 7-4.9 7-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
+</svg>
+
+<div class="shell">
+  <aside class="rail" aria-label="Primary">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 7.5 5.1 13.6 12 15 6.9-1.4 12-7.5 12-15V7z"/><path class="tick" d="M11 16.5 14.5 20 21 12"/></svg>
+      <div><strong>AEGIS</strong><span>AI artifact neutralizer</span></div>
+    </div>
+    <nav>
+      <a href="#overview" data-view="overview"><svg class="ic" aria-hidden="true"><use href="#i-overview"/></svg><span>Overview</span></a>
+      <a href="#findings" data-view="findings"><svg class="ic" aria-hidden="true"><use href="#i-findings"/></svg><span>Findings</span><em id="nav-findings"></em></a>
+      <a href="#vault" data-view="vault"><svg class="ic" aria-hidden="true"><use href="#i-vault"/></svg><span>Quarantine vault</span><em id="nav-vault"></em></a>
+      <a href="#network" data-view="network"><svg class="ic" aria-hidden="true"><use href="#i-network"/></svg><span>Network block</span></a>
+      <a href="#audit" data-view="audit"><svg class="ic" aria-hidden="true"><use href="#i-audit"/></svg><span>Audit log</span></a>
+    </nav>
+    <div class="rail-foot">
+      <p class="rail-h">Host</p>
+      <dl class="host" id="host-caps">
+        <div><dt>Root</dt><dd id="cap-root">—</dd></div>
+        <div><dt>Write access</dt><dd id="cap-write">—</dd></div>
+        <div><dt>Processes</dt><dd id="cap-pid">—</dd></div>
+        <div><dt>Mode</dt><dd id="cap-mode">—</dd></div>
+      </dl>
+      <button class="theme" id="theme-toggle" type="button" aria-label="Toggle dark mode"><svg class="ic" aria-hidden="true"><use href="#i-theme"/></svg><span>Dark mode</span></button>
+    </div>
+  </aside>
+
+  <main>
+    <header class="bar">
+      <div class="bar-title">
+        <p class="eyebrow" id="view-eyebrow">Posture</p>
+        <h1 id="view-title">Overview</h1>
+        <p id="scan-line" class="muted">No scan yet. Run a scan to inventory AI artifacts on this machine.</p>
+      </div>
+      <div class="bar-actions">
+        <details class="scan-opts">
+          <summary><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg>Scan options</summary>
+          <form id="scan-form">
+            <p class="opts-h">Include</p>
+            <label><input type="checkbox" name="include_processes" checked> Running processes</label>
+            <label><input type="checkbox" name="include_network" checked> Network listeners</label>
+            <label><input type="checkbox" name="include_secrets" checked> API credentials</label>
+            <label><input type="checkbox" name="include_metadata" checked> AI media metadata</label>
+            <label><input type="checkbox" name="verify_duplicates" checked> Verify ghost copies (SHA-256)</label>
+            <label><input type="checkbox" name="resolve_endpoints"> Match live connections to AI services (DNS)</label>
+            <label class="sub">Limit to folder <input type="text" name="subpath" placeholder="/home/you" autocomplete="off"></label>
+          </form>
+        </details>
+        <button class="btn primary" id="scan-btn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-scan"/></svg><span>Run scan</span></button>
+      </div>
+      <div class="progress" id="progress" hidden>
+        <div class="track"><div class="fill" id="progress-fill"></div></div>
+        <div class="progress-meta"><span class="pulse" aria-hidden="true"></span><span id="progress-phase"></span><span id="progress-stats" class="mono-num"></span><code id="progress-path"></code>
+          <button class="link" id="cancel-btn" type="button">Cancel</button></div>
+      </div>
+    </header>
+
+    <!-- OVERVIEW -->
+    <section class="view" id="view-overview">
+      <div class="posture">
+        <div class="gauge-card card">
+          <p class="eyebrow">Exposure score</p>
+          <svg viewBox="0 0 200 120" class="gauge" aria-labelledby="gauge-label" role="img">
+            <path class="g-ticks" d="M20 110 A80 80 0 0 1 180 110"/>
+            <path class="g-track" d="M20 110 A80 80 0 0 1 180 110"/>
+            <path class="g-fill" id="gauge-fill" d="M20 110 A80 80 0 0 1 180 110"/>
+            <text x="100" y="98" text-anchor="middle" class="g-num" id="gauge-num">–</text>
+          </svg>
+          <p id="gauge-label" class="gauge-label">Exposure score, out of 100</p>
+          <p class="gauge-note" id="gauge-note">Weighted by severity of active findings. 0 means nothing left to neutralize.</p>
+        </div>
+        <ol class="sevstrip card" id="sevstrip"></ol>
+        <dl class="facts card" id="facts"></dl>
+      </div>
+
+      <div class="split">
+        <div class="panel">
+          <div class="panel-head"><div><p class="eyebrow">Inventory</p><h2>What was found</h2></div></div>
+          <div id="cat-bars" class="catbars"></div>
+        </div>
+
+        <div class="panel killswitch" id="killswitch">
+          <div class="panel-head"><div><p class="eyebrow danger">Emergency response</p><h2>Kill switch</h2></div></div>
+          <p>Stops AI processes, disables auto-start entries, moves every finding at or above the chosen severity into the quarantine vault, and blocks AI service domains in the hosts file. Everything stays restorable until you purge it.</p>
+          <div class="ks-order" aria-label="Kill switch sequence">
+            <span>Stop processes</span><span>Cut persistence</span><span>Quarantine files</span><span>Block network</span>
+          </div>
+          <div class="guard" id="guard">
+            <button class="cover" id="cover" type="button" aria-expanded="false" aria-controls="arm">
+              <span class="cover-face">Lift cover to arm</span>
+            </button>
+            <form class="arm" id="arm" hidden>
+              <label>Act on findings that are
+                <select name="min_severity">
+                  <option value="critical">Critical only</option>
+                  <option value="high" selected>High and critical</option>
+                  <option value="medium">Medium and above</option>
+                  <option value="low">Everything except info</option>
+                </select>
+              </label>
+              <fieldset>
+                <legend class="sr">Steps</legend>
+                <label><input type="checkbox" name="kill_processes" checked> Stop processes</label>
+                <label><input type="checkbox" name="disable_persistence" checked> Disable auto-start</label>
+                <label><input type="checkbox" name="quarantine_files" checked> Quarantine files</label>
+                <label><input type="checkbox" name="block_network" checked> Block AI domains</label>
+              </fieldset>
+              <label><span>Type <b>NEUTRALIZE</b> to confirm</span>
+                <input name="confirm" autocomplete="off" spellcheck="false" placeholder="NEUTRALIZE"></label>
+              <p class="ks-preview" id="ks-preview"></p>
+              <button class="btn engage" id="engage" type="submit" disabled>Engage kill switch</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div><p class="eyebrow">Triage</p><h2>Highest-risk findings</h2></div><a href="#findings" class="link">Review all findings →</a></div>
+        <ul class="toplist" id="toplist"></ul>
+      </div>
+    </section>
+
+    <!-- FINDINGS -->
+    <section class="view" id="view-findings" hidden>
+      <div class="filters">
+        <div class="search"><svg class="ic" aria-hidden="true"><use href="#i-findings"/></svg>
+          <input type="search" id="f-search" placeholder="Filter by path, product, or evidence" aria-label="Filter findings"></div>
+        <div class="chips" id="f-sev" role="group" aria-label="Severity filter"></div>
+        <select id="f-cat" aria-label="Category"><option value="">All categories</option></select>
+        <select id="f-status" aria-label="Status">
+          <option value="active">Active</option><option value="">Any status</option>
+          <option value="quarantined">Quarantined</option><option value="disabled">Disabled</option>
+          <option value="killed">Stopped</option><option value="deleted">Deleted</option>
+        </select>
+        <div class="exports"><a class="link dl" href="/api/report?fmt=csv" id="dl-csv" data-dl><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>CSV</a><a class="link dl" href="/api/report" id="dl-json" data-dl><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>JSON</a></div>
+      </div>
+      <div class="bulk" id="bulk" hidden>
+        <span id="bulk-count"></span>
+        <button class="btn" data-bulk="quarantine" type="button">Quarantine</button>
+        <button class="btn" data-bulk="disable" type="button">Disable in place</button>
+        <button class="btn" data-bulk="kill" type="button">Stop process</button>
+        <button class="btn danger" data-bulk="delete" type="button">Delete permanently</button>
+        <button class="btn ghost" data-bulk="ignore" type="button">Mark as allowed</button>
+        <button class="link bulk-clear" id="bulk-clear" type="button">Clear selection</button>
+      </div>
+      <div class="tablewrap">
+        <table class="grid" id="findings-table">
+          <thead><tr>
+            <th class="c-check"><input type="checkbox" id="check-all" aria-label="Select all visible"></th>
+            <th data-sort="severity">Severity</th><th data-sort="title">Finding</th>
+            <th data-sort="size" class="num">Size</th><th data-sort="confidence" class="num">Confidence</th><th>Status</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="empty" id="findings-empty" hidden></p>
+      </div>
+    </section>
+
+    <!-- VAULT -->
+    <section class="view" id="view-vault" hidden>
+      <p class="lede">Quarantined items are moved here with all permissions stripped, so nothing can load or execute them. Restore puts an item back exactly where it was; purge overwrites and removes it for good.</p>
+      <div class="tablewrap">
+        <table class="grid" id="vault-table">
+          <thead><tr><th>Item</th><th>Original location</th><th class="num">Size</th><th>SHA-256</th><th>When</th><th>State</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="empty" id="vault-empty" hidden>The vault is empty. Quarantined findings will appear here.</p>
+      </div>
+      <h2 class="section-h">Allowed items</h2>
+      <p class="lede">Findings you marked as allowed are left out of results and the kill switch. Remove one to have it reported again.</p>
+      <div class="tablewrap">
+        <table class="grid" id="allowed-table" hidden>
+          <thead><tr><th>Path</th><th>Allowed since</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="empty" id="allowed-empty">Nothing is on the allow list.</p>
+      </div>
+    </section>
+
+    <!-- NETWORK -->
+    <section class="view" id="view-network" hidden>
+      <p class="lede">Adds a managed block to the host's hosts file so AI service domains resolve to nowhere. The original file is backed up to the vault before every change. Use the exports to apply the same list on a router, Pi-hole, or dnsmasq.</p>
+      <div class="panel">
+        <div class="panel-head"><h2>Providers</h2><code class="muted" id="hosts-path"></code></div>
+        <form id="block-form" class="providers"></form>
+        <div class="row-actions">
+          <button class="btn" type="button" id="block-all">Select all</button>
+          <button class="btn primary" type="button" id="block-apply">Apply blocklist</button>
+          <span class="exports"><span class="muted">Export</span><a class="link dl" href="/api/blocklist/export?fmt=hosts" data-dl>hosts</a><a class="link dl" href="/api/blocklist/export?fmt=dnsmasq" data-dl>dnsmasq</a><a class="link dl" href="/api/blocklist/export?fmt=pihole" data-dl>Pi-hole</a></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- AUDIT -->
+    <section class="view" id="view-audit" hidden>
+      <p class="lede">Every scan and every action, newest first. The log is append-only and stored with the vault.</p>
+      <div class="tablewrap">
+        <table class="grid compact" id="audit-table">
+          <thead><tr><th>Time</th><th>Action</th><th>Target</th><th>Result</th><th>Detail</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-labelledby="d-title" inert>
+  <button class="close" id="drawer-close" type="button" aria-label="Close details"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+  <p class="d-sev" id="d-sev"></p>
+  <h2 id="d-title"></h2>
+  <code class="d-path" id="d-path"></code>
+  <dl class="d-meta" id="d-meta"></dl>
+  <h3>What this is</h3>
+  <p class="d-what" id="d-what"></p>
+  <h3>What it is doing to this PC</h3>
+  <ul class="d-evidence" id="d-impact"></ul>
+  <section class="d-fix" aria-labelledby="d-fix-h">
+    <h3 id="d-fix-h">Recommended fix</h3>
+    <p id="d-fix-summary"></p>
+    <ol id="d-fix-steps"></ol>
+  </section>
+  <h3>Evidence</h3>
+  <ul class="d-evidence" id="d-evidence"></ul>
+  <div class="d-actions" id="d-actions"></div>
+</aside>
+
+<dialog id="confirm">
+  <form method="dialog">
+    <h2 id="c-title"></h2>
+    <p id="c-body"></p>
+    <label id="c-type-wrap"><span>Type <b>DELETE</b> to confirm</span> <input id="c-type" autocomplete="off" spellcheck="false"></label>
+    <menu><button value="cancel" class="btn ghost">Cancel</button><button value="ok" id="c-ok" class="btn danger">Confirm</button></menu>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
