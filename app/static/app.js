@@ -1,4 +1,4 @@
-/* AEGIS dashboard controller — vanilla JS, no external dependencies (offline-safe). */
+/* NoSi dashboard controller — vanilla JS, no external dependencies (offline-safe). */
 (() => {
   "use strict";
   const $ = (s, r = document) => r.querySelector(s);
@@ -38,18 +38,18 @@
   // Actions the API can actually perform on a finding (a listener with no PID cannot be stopped).
   const actionsFor = (f) => [...(f.actions || []), ...(f.kind === "file" || f.kind === "dir" || f.kind === "persistence" ? ["delete"] : [])]
     .filter((a) => a !== "kill" || f.pid);
-  try { state.token = sessionStorage.getItem("aegis-token") || ""; } catch (_) {}
+  try { state.token = sessionStorage.getItem("nosi-token") || ""; } catch (_) {}
 
   async function api(path, opts = {}) {
     const headers = { "Content-Type": "application/json" };
     const sent = state.token;
-    if (sent) headers["X-AEGIS-Token"] = sent;
+    if (sent) headers["X-NoSi-Token"] = sent;
     const r = await fetch(path, { ...opts, headers: { ...headers, ...(opts.headers || {}) } });
     // A parallel request already obtained a new token while this one was in flight: retry with it.
     if (r.status === 401 && state.token && state.token !== sent) return api(path, opts);
     if (r.status === 401 && !state.tokenDeclined) {
-      const t = prompt(state.token ? "That access token was not accepted. Enter the AEGIS_TOKEN for this instance:" : "This AEGIS instance requires an access token (AEGIS_TOKEN):");
-      if (t) { state.token = t.trim(); try { sessionStorage.setItem("aegis-token", state.token); } catch (_) {} return api(path, opts); }
+      const t = prompt(state.token ? "That access token was not accepted. Enter the NOSI_TOKEN for this instance:" : "This NoSi instance requires an access token (NOSI_TOKEN):");
+      if (t) { state.token = t.trim(); try { sessionStorage.setItem("nosi-token", state.token); } catch (_) {} return api(path, opts); }
       state.tokenDeclined = true;   // don't re-prompt on every poll; reload the page to try again
     }
     if (opts.raw) {
@@ -65,7 +65,7 @@
   async function download(url) {
     try {
       const r = await api(url, { raw: true });
-      const name = (/filename=([^;]+)/.exec(r.headers.get("Content-Disposition") || "") || [])[1] || "aegis-export.txt";
+      const name = (/filename=([^;]+)/.exec(r.headers.get("Content-Disposition") || "") || [])[1] || "nosi-export.txt";
       const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(await r.blob()), download: name });
       document.body.append(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -124,7 +124,7 @@
       if (was && was !== s.progress.phase && s.progress.phase.startsWith("error")) toast(`Scan failed: ${s.progress.phase.slice(7)}`, true);
       pollTimer = setTimeout(poll, running ? 900 : 6000);
     } catch (e) {
-      $("#scan-line").textContent = `Cannot reach the AEGIS service: ${e.message}`;
+      $("#scan-line").textContent = `Cannot reach the NoSi service: ${e.message}`;
       pollTimer = setTimeout(poll, 4000);
     }
   }
@@ -466,7 +466,7 @@
 
   // ------------------------------------------------------------ theme
   function initTheme() {
-    let t = null; try { t = localStorage.getItem("aegis-theme"); } catch (_) {}
+    let t = null; try { t = localStorage.getItem("nosi-theme"); } catch (_) {}
     if (t) document.documentElement.dataset.theme = t;
     const mq = matchMedia("(prefers-color-scheme: dark)");
     const sync = () => {
@@ -479,7 +479,7 @@
     $("#theme-toggle").onclick = () => {
       const next = sync() ? "light" : "dark";
       document.documentElement.dataset.theme = next;
-      try { localStorage.setItem("aegis-theme", next); } catch (_) {}
+      try { localStorage.setItem("nosi-theme", next); } catch (_) {}
       sync();
     };
   }

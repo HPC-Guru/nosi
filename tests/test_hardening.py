@@ -1,4 +1,4 @@
-"""Regression tests for the safety and security properties AEGIS promises."""
+"""Regression tests for the safety and security properties NoSi promises."""
 import errno
 import os
 import shutil
@@ -27,8 +27,8 @@ def test_token_and_read_only(client, monkeypatch):
     f = by_path(c, "chroma.sqlite3")
     monkeypatch.setattr(app.main, "TOKEN", "s3cret")
     assert c.get("/api/findings").status_code == 401
-    assert c.get("/api/findings", headers={"X-AEGIS-Token": "wrong"}).status_code == 401
-    assert c.get("/api/findings", headers={"X-AEGIS-Token": "s3cret"}).status_code == 200
+    assert c.get("/api/findings", headers={"X-NoSi-Token": "wrong"}).status_code == 401
+    assert c.get("/api/findings", headers={"X-NoSi-Token": "s3cret"}).status_code == 200
     assert c.get("/api/health").status_code == 200  # stays open for the container healthcheck
     monkeypatch.setattr(app.main, "TOKEN", "")
     monkeypatch.setattr(app.main, "READ_ONLY", True)
@@ -39,7 +39,7 @@ def test_token_and_read_only(client, monkeypatch):
 def test_docs_ui_disabled_but_schema_served(client):
     c, _ = client
     assert c.get("/api/docs").status_code == 404
-    assert c.get("/api/openapi.json").json()["info"]["title"].startswith("AEGIS")
+    assert c.get("/api/openapi.json").json()["info"]["title"].startswith("NoSi")
 
 
 def test_input_validation(client):
@@ -233,7 +233,7 @@ def test_disable_directory_roundtrip(client):
     os.chmod(os.path.join(home, ".cursor/mcp.json"), 0o640)
     f = by_path(c, "/home/zack/.cursor")
     assert c.post("/api/action", json={"ids": [f["id"]], "action": "disable"}).json()["ok"] == 1
-    assert os.path.isdir(os.path.join(home, ".cursor.aegis-disabled")) and not os.path.exists(os.path.join(home, ".cursor"))
+    assert os.path.isdir(os.path.join(home, ".cursor.nosi-disabled")) and not os.path.exists(os.path.join(home, ".cursor"))
     vid = [i for i in c.get("/api/vault").json()["items"] if i["kind"] == "disabled"][0]["id"]
     assert c.post(f"/api/vault/{vid}/restore").status_code == 200
     assert os.stat(os.path.join(home, ".cursor/mcp.json")).st_mode & 0o777 == 0o640

@@ -1,9 +1,9 @@
 """
-AEGIS response actions.
+NoSi response actions.
 
 Every destructive operation is reversible by default:
   quarantine -> moves the artifact into the vault (chmod 000), restorable
-  disable    -> renames in place with a .aegis-disabled suffix + chmod 000
+  disable    -> renames in place with a .nosi-disabled suffix + chmod 000
   purge      -> permanent removal from the vault (overwrite + unlink)
   delete     -> permanent removal in place (requires explicit confirmation)
   kill       -> SIGTERM, then SIGKILL after a grace period
@@ -35,12 +35,12 @@ try:
 except Exception:  # pragma: no cover
     psutil = None
 
-VAULT_DIR = os.environ.get("AEGIS_VAULT", "/data/vault")
-DISABLED_SUFFIX = ".aegis-disabled"
-LINE_MARK = b"# AEGIS-DISABLED: "
+VAULT_DIR = os.environ.get("NOSI_VAULT", "/data/vault")
+DISABLED_SUFFIX = ".nosi-disabled"
+LINE_MARK = b"# NOSI-DISABLED: "
 MANIFEST = "manifest.json"
-BLOCK_BEGIN = "# >>> AEGIS AI BLOCKLIST >>> (managed — do not edit inside this block)"
-BLOCK_END = "# <<< AEGIS AI BLOCKLIST <<<"
+BLOCK_BEGIN = "# >>> NOSI AI BLOCKLIST >>> (managed — do not edit inside this block)"
+BLOCK_END = "# <<< NOSI AI BLOCKLIST <<<"
 
 PROTECTED_RELATIVE = {
     "", "bin", "boot", "dev", "etc", "home", "lib", "lib64", "opt", "proc", "root", "run", "sbin",
@@ -74,7 +74,7 @@ class Actions:
         if rel in PROTECTED_RELATIVE or rel == "." or p in self.homes:
             raise ActionError(f"Refusing: '{rel or '/'}' is a protected system/home directory")
         if os.path.commonpath([p, os.path.abspath(VAULT_DIR)]) == os.path.abspath(VAULT_DIR):
-            raise ActionError("Refusing: target is inside the AEGIS vault")
+            raise ActionError("Refusing: target is inside the NoSi vault")
         if not os.path.lexists(p):
             raise ActionError("Target no longer exists")
         if os.path.islink(p):
@@ -405,7 +405,7 @@ class Actions:
         return {"disabled": finding.get("display_path"), "lines": hits}
 
     def _restore_lines(self, v: dict) -> dict:
-        """Uncomment the lines AEGIS disabled. Edits made to the file since then are kept."""
+        """Uncomment the lines NoSi disabled. Edits made to the file since then are kept."""
         try:
             with open(v["original_path"], "rb") as fh:
                 data = fh.read()
@@ -449,7 +449,7 @@ class Actions:
         if not pid:
             raise ActionError("Finding has no PID (process may run outside this PID namespace)")
         if pid in (1, os.getpid(), os.getppid()):
-            raise ActionError("Refusing to signal init or AEGIS itself")
+            raise ActionError("Refusing to signal init or NoSi itself")
         try:
             proc = psutil.Process(pid)
             name = proc.name()

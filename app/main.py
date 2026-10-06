@@ -1,5 +1,5 @@
 """
-AEGIS API server — FastAPI backend + static dashboard.
+NoSi API server — FastAPI backend + static dashboard.
 
 Run:  uvicorn app.main:app --host 0.0.0.0 --port 8765
 """
@@ -30,21 +30,21 @@ from .guidance import explain
 from .scanner import ScanConfig, ScanProgress, Scanner
 
 VERSION = "1.0.0"
-ROOT = os.path.abspath(os.environ.get("AEGIS_ROOT", "/host"))
-TOKEN = os.environ.get("AEGIS_TOKEN", "")
-READ_ONLY = os.environ.get("AEGIS_READ_ONLY", "0") == "1"
+ROOT = os.path.abspath(os.environ.get("NOSI_ROOT", "/host"))
+TOKEN = os.environ.get("NOSI_TOKEN", "")
+READ_ONLY = os.environ.get("NOSI_READ_ONLY", "0") == "1"
 # Host names this API answers to. Anything else is rejected, which stops DNS-rebinding
 # attacks (a web page pointing its own domain at 127.0.0.1 to reach this API).
 ALLOWED_HOSTS = {h.strip().lower() for h in
-                 os.environ.get("AEGIS_ALLOWED_HOSTS", "").split(",") if h.strip()} or {"127.0.0.1", "localhost", "[::1]"}
+                 os.environ.get("NOSI_ALLOWED_HOSTS", "").split(",") if h.strip()} or {"127.0.0.1", "localhost", "[::1]"}
 STATIC = os.path.join(os.path.dirname(__file__), "static")
 RUNNING_PHASES = ("starting", "filesystem", "ghost-copies", "processes", "network")
 
-logging.basicConfig(level=os.environ.get("AEGIS_LOG_LEVEL", "INFO"), format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-log = logging.getLogger("aegis")
+logging.basicConfig(level=os.environ.get("NOSI_LOG_LEVEL", "INFO"), format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+log = logging.getLogger("nosi")
 
-# The interactive docs UI is disabled: it loads scripts from a CDN, which AEGIS never does.
-app = FastAPI(title="AEGIS — AI Artifact Neutralizer", version=VERSION,
+# The interactive docs UI is disabled: it loads scripts from a CDN, which NoSi never does.
+app = FastAPI(title="NoSi — AI Artifact Neutralizer", version=VERSION,
               docs_url=None, redoc_url=None, openapi_url="/api/openapi.json")
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
@@ -54,14 +54,14 @@ _action_lock = threading.Lock()   # one destructive operation at a time
 
 
 # --------------------------------------------------------------------------- #
-def auth(x_aegis_token: str | None = Header(default=None)):
-    if TOKEN and not hmac.compare_digest((x_aegis_token or "").encode(), TOKEN.encode()):
-        raise HTTPException(401, "Invalid or missing X-AEGIS-Token")
+def auth(x_nosi_token: str | None = Header(default=None)):
+    if TOKEN and not hmac.compare_digest((x_nosi_token or "").encode(), TOKEN.encode()):
+        raise HTTPException(401, "Invalid or missing X-NoSi-Token")
 
 
 def writable():
     if READ_ONLY:
-        raise HTTPException(403, "AEGIS is running in read-only mode (AEGIS_READ_ONLY=1)")
+        raise HTTPException(403, "NoSi is running in read-only mode (NOSI_READ_ONLY=1)")
 
 
 def scan_running() -> bool:
@@ -85,7 +85,7 @@ def _hostname(netloc: str) -> str:
 async def request_guard(request: Request, call_next):
     host = request.headers.get("host", "")
     if "*" not in ALLOWED_HOSTS and _hostname(host) not in ALLOWED_HOSTS:
-        return JSONResponse({"detail": "Host not allowed. Add it to AEGIS_ALLOWED_HOSTS"}, status_code=400)
+        return JSONResponse({"detail": "Host not allowed. Add it to NOSI_ALLOWED_HOSTS"}, status_code=400)
     if request.method not in ("GET", "HEAD", "OPTIONS"):
         origin = request.headers.get("origin")
         if origin and urlsplit(origin).netloc.lower() != host.lower():
@@ -230,7 +230,7 @@ def start_scan(req: ScanRequest):
         cfg = ScanConfig(root=root, include_processes=req.include_processes, include_network=req.include_network,
                          include_secrets=req.include_secrets, include_metadata=req.include_metadata,
                          verify_duplicates=req.verify_duplicates, resolve_endpoints=req.resolve_endpoints,
-                         exclude_paths=tuple(p for p in (os.environ.get("AEGIS_EXCLUDE", "")).split(":") if p))
+                         exclude_paths=tuple(p for p in (os.environ.get("NOSI_EXCLUDE", "")).split(":") if p))
         scanner = Scanner(cfg, progress, on_finding=lambda f: live.append(f.to_dict()))
         # When scanning a sub-path, keep displaying paths relative to the host root
         scanner.display = lambda p, _r=ROOT: p if _r == "/" else "/" + os.path.relpath(p, _r).replace(os.sep, "/").lstrip(".")
@@ -252,7 +252,7 @@ def start_scan(req: ScanRequest):
                 except Exception:
                     log.exception("could not record scan failure")
 
-        t = threading.Thread(target=run, name="aegis-scan", daemon=True)
+        t = threading.Thread(target=run, name="nosi-scan", daemon=True)
         _state["thread"] = t
         t.start()
         return {"scan_id": progress.scan_id, "root": scanner.display(root)}
@@ -509,7 +509,7 @@ def export_blocklist(fmt: str = "hosts"):
     if fmt not in ("hosts", "dnsmasq", "pihole"):
         raise HTTPException(400, "fmt must be hosts, dnsmasq or pihole")
     return PlainTextResponse(Actions.render_blocklist(list(S.AI_ENDPOINTS.keys()), fmt),
-                             headers={"Content-Disposition": f"attachment; filename=aegis-blocklist.{fmt}.txt"})
+                             headers={"Content-Disposition": f"attachment; filename=nosi-blocklist.{fmt}.txt"})
 
 
 @app.get("/api/audit", dependencies=[Depends(auth)])
@@ -543,10 +543,10 @@ def report(fmt: str = "json"):
             row["recommended_fix"] = " ".join([f["fix"]["summary"]] + [f"{i}. {s}" for i, s in enumerate(f["fix"]["steps"], 1)])
             w.writerow({k: _csv_safe(row.get(k, "")) for k in cols})
         return Response(buf.getvalue(), media_type="text/csv",
-                        headers={"Content-Disposition": f"attachment; filename=aegis-report-{scan_id}.csv"})
-    return JSONResponse({"generator": f"AEGIS {VERSION}", "scan_id": scan_id, "generated": time.time(),
+                        headers={"Content-Disposition": f"attachment; filename=nosi-report-{scan_id}.csv"})
+    return JSONResponse({"generator": f"NoSi {VERSION}", "scan_id": scan_id, "generated": time.time(),
                          "summary": summarize(fs), "findings": fs},
-                        headers={"Content-Disposition": f"attachment; filename=aegis-report-{scan_id}.json"})
+                        headers={"Content-Disposition": f"attachment; filename=nosi-report-{scan_id}.json"})
 
 
 @app.get("/api/signatures", dependencies=[Depends(auth)])

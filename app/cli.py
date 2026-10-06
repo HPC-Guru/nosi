@@ -1,5 +1,5 @@
 """
-AEGIS headless CLI — scan without the dashboard (CI, cron, air-gapped triage).
+NoSi headless CLI — scan without the dashboard (CI, cron, air-gapped triage).
 
   python -m app.cli scan [--root /host] [--json] [--min-severity medium] [--fail-on high]
                          [--no-proc] [--no-net] [--no-secrets] [--no-metadata] [--exclude PATH]
@@ -21,7 +21,7 @@ RESET = "\033[0m"
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog="aegis", description="AEGIS AI artifact scanner")
+    ap = argparse.ArgumentParser(prog="nosi", description="NoSi AI artifact scanner")
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("scan")
     s.add_argument("--root", default="/host")
@@ -34,13 +34,13 @@ def main(argv=None) -> int:
     s.add_argument("--no-secrets", action="store_true", help="do not look for API credentials")
     s.add_argument("--no-metadata", action="store_true", help="do not inspect media files for AI metadata")
     s.add_argument("--exclude", action="append", default=[], metavar="PATH",
-                   help="path to skip (repeatable); AEGIS_EXCLUDE (colon-separated) is honoured too")
+                   help="path to skip (repeatable); NOSI_EXCLUDE (colon-separated) is honoured too")
     a = ap.parse_args(argv)
 
     if not os.path.isdir(a.root):
         print(f"error: scan root {a.root} is not a directory (is the host mounted?)", file=sys.stderr)
         return 2
-    excludes = tuple(a.exclude) + tuple(p for p in os.environ.get("AEGIS_EXCLUDE", "").split(":") if p)
+    excludes = tuple(a.exclude) + tuple(p for p in os.environ.get("NOSI_EXCLUDE", "").split(":") if p)
     prog = ScanProgress()
     sc = Scanner(ScanConfig(root=a.root, include_processes=not a.no_proc, include_network=not a.no_net,
                             include_secrets=not a.no_secrets, include_metadata=not a.no_metadata,

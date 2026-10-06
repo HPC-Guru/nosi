@@ -1,4 +1,4 @@
-/* AEGIS dashboard — "instrument console": calm surfaces, one loud control, IBM Plex bundled for offline use */
+/* NoSi dashboard — "instrument console": calm surfaces, one loud control, IBM Plex bundled for offline use */
 @font-face { font-family: "Plex"; src: url(fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Plex"; src: url(fonts/ibm-plex-sans-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "Plex"; src: url(fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
@@ -86,7 +86,7 @@ a { color: var(--accent); }
 .brand svg { width: 34px; height: 34px; flex: none; filter: drop-shadow(0 4px 10px rgba(61,181,172,.35)); }
 .brand svg path { fill: #2A9C97; }
 .brand svg .tick { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-.brand strong { display: block; font-size: 1.12rem; letter-spacing: .16em; color: #fff; }
+.brand strong { display: block; font-size: 1.25rem; letter-spacing: .02em; color: #fff; }
 .brand span { font-size: .76rem; color: var(--rail-dim); }
 nav { display: flex; flex-direction: column; gap: 2px; }
 nav a { position: relative; display: flex; gap: .7rem; align-items: center; padding: .6rem .7rem; border-radius: var(--radius-s); color: var(--rail-ink); text-decoration: none; font-weight: 500; font-size: .95rem; transition: background .15s, color .15s; }

@@ -1,5 +1,5 @@
 """
-AEGIS signature database.
+NoSi signature database.
 
 Every detection rule lives here so it can be audited, extended, and unit-tested
 in one place. Rules are deliberately conservative: a finding needs either a
@@ -281,7 +281,7 @@ AI_LAUNCHER_PATTERN = re.compile(
 )
 
 # Processes we must never touch even if they match a pattern.
-PROCESS_ALLOWLIST = re.compile(r"^(aegis|uvicorn|python3? -m app|systemd|init|kthreadd|dockerd|containerd)", re.I)
+PROCESS_ALLOWLIST = re.compile(r"^(nosi|uvicorn|python3? -m app|systemd|init|kthreadd|dockerd|containerd)", re.I)
 
 # Relative to scan root.
 PERSISTENCE_LOCATIONS: tuple[tuple[str, str], ...] = (

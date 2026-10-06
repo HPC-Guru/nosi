@@ -1,5 +1,5 @@
 """
-AEGIS guidance — turns a finding into plain-language answers to three questions:
+NoSi guidance — turns a finding into plain-language answers to three questions:
 
   what    What is this thing?
   impact  What is it doing to this machine right now?

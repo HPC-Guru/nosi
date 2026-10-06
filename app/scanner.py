@@ -1,5 +1,5 @@
 """
-AEGIS scan engine.
+NoSi scan engine.
 
 Walks a mounted host filesystem (default /host), inspects file *content* (not
 just names) to identify AI model weights, disguised model files, ghost copies,
@@ -439,8 +439,8 @@ class Scanner:
         for d in ctx:
             d.size += size
         name = entry.name
-        if name.endswith(".aegis-disabled"):
-            return  # already neutralized by AEGIS
+        if name.endswith(".nosi-disabled"):
+            return  # already neutralized by NoSi
         path = entry.path
         lname = name.lower()
         ext = os.path.splitext(lname)[1]
@@ -625,7 +625,7 @@ class Scanner:
                     continue
                 name = info.get("name") or ""
                 cmd = " ".join(info.get("cmdline") or [])[:400]
-                if S.PROCESS_ALLOWLIST.match(name) or "app.main" in cmd or "aegis" in cmd.lower():
+                if S.PROCESS_ALLOWLIST.match(name) or "app.main" in cmd or "nosi" in cmd.lower():
                     continue
                 argv = info.get("cmdline") or []
                 name_hit = S.AI_PROCESS_PATTERNS.search(name)

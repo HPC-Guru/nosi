@@ -1,5 +1,5 @@
 """
-AEGIS persistence layer — SQLite (WAL) for scans, findings, vault manifest and
+NoSi persistence layer — SQLite (WAL) for scans, findings, vault manifest and
 an append-only audit log. One connection per thread; writes are serialized.
 """
 from __future__ import annotations
@@ -12,7 +12,7 @@ import time
 
 _local = threading.local()
 _write_lock = threading.Lock()
-DB_PATH = os.environ.get("AEGIS_DB", "/data/aegis.db")
+DB_PATH = os.environ.get("NOSI_DB", "/data/nosi.db")
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS scans (
@@ -41,7 +41,7 @@ CREATE TRIGGER IF NOT EXISTS audit_no_delete BEFORE DELETE ON audit
 """
 
 # Scan history kept on disk; older scans (and their findings) are pruned.
-KEEP_SCANS = max(1, int(os.environ.get("AEGIS_KEEP_SCANS", "20") or 20))
+KEEP_SCANS = max(1, int(os.environ.get("NOSI_KEEP_SCANS", "20") or 20))
 
 
 def conn() -> sqlite3.Connection:

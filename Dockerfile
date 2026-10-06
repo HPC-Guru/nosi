@@ -1,16 +1,16 @@
-# AEGIS — AI Artifact Neutralizer
+# NoSi — AI Artifact Neutralizer
 FROM python:3.12-slim
 
-LABEL org.opencontainers.image.title="AEGIS" \
+LABEL org.opencontainers.image.title="NoSi" \
       org.opencontainers.image.description="Local AI artifact scanner, quarantine vault and kill switch" \
       org.opencontainers.image.version="1.0.0"
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
-    AEGIS_ROOT=/host AEGIS_DB=/data/aegis.db AEGIS_VAULT=/data/vault
+    NOSI_ROOT=/host NOSI_DB=/data/nosi.db NOSI_VAULT=/data/vault
 
 RUN apt-get update && apt-get install -y --no-install-recommends tini \
  && rm -rf /var/lib/apt/lists/*
-WORKDIR /opt/aegis
+WORKDIR /opt/nosi
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY app ./app

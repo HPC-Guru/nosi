@@ -35,7 +35,7 @@ def by_path(c, suffix):
 def test_dashboard_served(client):
     c, _ = client
     r = c.get("/")
-    assert r.status_code == 200 and "AEGIS" in r.text
+    assert r.status_code == 200 and "NoSi" in r.text
     assert "Content-Security-Policy" in r.headers
 
 
@@ -83,7 +83,7 @@ def test_disable_persistence(client):
     f = by_path(c, "ollama.service")
     r = c.post("/api/action", json={"ids": [f["id"]], "action": "disable"}).json()
     assert r["ok"] == 1
-    assert os.path.exists(expect["systemd"] + ".aegis-disabled") and not os.path.exists(expect["systemd"])
+    assert os.path.exists(expect["systemd"] + ".nosi-disabled") and not os.path.exists(expect["systemd"])
 
 
 def test_guard_rails(host):
@@ -136,7 +136,7 @@ def test_crontab_disable_is_line_level(client):
     r = c.post("/api/action", json={"ids": [f["id"]], "action": "disable"}).json()
     assert r["ok"] == 1, r
     text = open(expect["cron"]).read()
-    assert "# AEGIS-DISABLED: @reboot" in text and "\n0 3 * * * /usr/local/bin/backup.sh" in text
+    assert "# NOSI-DISABLED: @reboot" in text and "\n0 3 * * * /usr/local/bin/backup.sh" in text
     vid = [i for i in c.get("/api/vault").json()["items"] if i["kind"] == "lines"][0]["id"]
     assert c.post(f"/api/vault/{vid}/restore").status_code == 200
     assert open(expect["cron"]).read().startswith("@reboot")
@@ -149,4 +149,4 @@ def test_rescan_ignores_neutralized(client):
     c.post("/api/scan", json={"include_processes": False, "include_network": False})
     wait_scan(c)
     paths = [x["display_path"] for x in c.get("/api/findings").json()["findings"]]
-    assert not any(p.endswith(".aegis-disabled") for p in paths)
+    assert not any(p.endswith(".nosi-disabled") for p in paths)

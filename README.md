@@ -1,4 +1,4 @@
-# AEGIS — AI Artifact Neutralizer
+# NoSi — AI Artifact Neutralizer
 
 A self-hosted, Dockerized scanner and kill switch that inventories every AI artifact on a
 machine — model weights, disguised and duplicate ("ghost") copies, caches, vector stores,
@@ -18,7 +18,7 @@ HOST_ROOT=/ docker compose up -d --build
 open http://127.0.0.1:8765
 
 # Scan-only (no changes possible)
-AEGIS_READ_ONLY=1 HOST_ROOT=/ docker compose up -d --build
+NOSI_READ_ONLY=1 HOST_ROOT=/ docker compose up -d --build
 
 # macOS (Docker Desktop can only share user folders)
 HOST_ROOT=/Users docker compose up -d --build
@@ -32,14 +32,14 @@ Settings can also live in a `.env` file next to `docker-compose.yml`; copy `.env
 Headless / CI usage (exit code 1 if anything at or above `--fail-on` is found):
 
 ```bash
-docker run --rm -v /:/host:ro --pid host aegis:1.0.0 python -m app.cli scan --min-severity medium
+docker run --rm -v /:/host:ro --pid host nosi:1.0.0 python -m app.cli scan --min-severity medium
 ```
 
 Try it safely first against a synthetic machine with planted artifacts:
 
 ```bash
-docker run --rm -v aegis-demo:/demo aegis:1.0.0 python -m tests.fixtures /demo
-docker run -d -p 127.0.0.1:8765:8765 -v aegis-demo:/host aegis:1.0.0
+docker run --rm -v nosi-demo:/demo nosi:1.0.0 python -m tests.fixtures /demo
+docker run -d -p 127.0.0.1:8765:8765 -v nosi-demo:/host nosi:1.0.0
 ```
 
 ---
@@ -72,7 +72,7 @@ Decoys are tested explicitly: random `.bin` firmware, a fake `.gguf` text file, 
 | Action | What happens | Reversible |
 |---|---|---|
 | **Quarantine** | Copied into the vault (`/data/vault`), SHA-256 recorded, permissions set to `000`, then removed from the host. Needs free space in the vault volume; a failed copy leaves the original untouched | Yes — Restore puts it back with its original owner and permissions |
-| **Disable in place** | Renamed `*.aegis-disabled` + `chmod 000` (no copy, so it suits very large model stores). For crontabs/rc files, only the AI lines are commented out so other jobs keep running | Yes — Re-enable |
+| **Disable in place** | Renamed `*.nosi-disabled` + `chmod 000` (no copy, so it suits very large model stores). For crontabs/rc files, only the AI lines are commented out so other jobs keep running | Yes — Re-enable |
 | **Stop process** | SIGTERM to the process tree, SIGKILL after 5 s. Refused if the PID has been recycled since the scan | — |
 | **Block network** | Managed block in the host's `hosts` file; original backed up first. Exports for dnsmasq / Pi-hole | Yes — remove block |
 | **Delete permanently** | One zero-overwrite pass, then unlink. Requires typing `DELETE` | No |
@@ -89,7 +89,7 @@ Every step is written to the append-only audit log.
 
 ### Guard rails
 Refuses to act on the scan root, OS directories (`/etc`, `/usr`, `C:\Windows`…), home
-directories themselves, anything outside the mounted root, the vault, PID 1, or AEGIS itself.
+directories themselves, anything outside the mounted root, the vault, PID 1, or NoSi itself.
 
 - Symlinks are never followed. Locking down, overwriting or deleting an artifact only touches
   its own files, never what a link inside it points to. Hard-linked files are unlinked without
@@ -104,12 +104,12 @@ directories themselves, anything outside the mounted root, the vault, PID 1, or 
 | Variable | Default | Purpose |
 |---|---|---|
 | `HOST_ROOT` | `/` | Host path mounted at `/host` |
-| `AEGIS_READ_ONLY` | `0` | `1` = report only; all actions return 403 |
-| `AEGIS_TOKEN` | — | Require `X-AEGIS-Token` on every API call |
-| `AEGIS_EXCLUDE` | — | Colon-separated container paths to skip, e.g. `/host/mnt/backup` |
-| `AEGIS_ALLOWED_HOSTS` | `127.0.0.1,localhost,[::1]` | Host names the API answers to (comma-separated; `*` disables the check) |
-| `AEGIS_KEEP_SCANS` | `20` | Past scans kept in the database; older ones are pruned |
-| `AEGIS_LOG_LEVEL` | `INFO` | Server log level |
+| `NOSI_READ_ONLY` | `0` | `1` = report only; all actions return 403 |
+| `NOSI_TOKEN` | — | Require `X-NoSi-Token` on every API call |
+| `NOSI_EXCLUDE` | — | Colon-separated container paths to skip, e.g. `/host/mnt/backup` |
+| `NOSI_ALLOWED_HOSTS` | `127.0.0.1,localhost,[::1]` | Host names the API answers to (comma-separated; `*` disables the check) |
+| `NOSI_KEEP_SCANS` | `20` | Past scans kept in the database; older ones are pruned |
+| `NOSI_LOG_LEVEL` | `INFO` | Server log level |
 
 Container hardening in `docker-compose.yml`: all capabilities dropped except the six needed
 (`DAC_READ_SEARCH`, `DAC_OVERRIDE`, `FOWNER`, `CHOWN`, `KILL`, `SYS_PTRACE`),
@@ -120,7 +120,7 @@ Mount the host `:ro` for a scan-only deployment.
 The API can delete files, so by default it only answers requests addressed to `localhost` /
 `127.0.0.1` and refuses cross-origin writes. That blocks other websites open in your browser
 from reaching it (DNS rebinding, CSRF). To reach the dashboard from another machine, change the
-port binding, set `AEGIS_TOKEN`, add the name you browse to in `AEGIS_ALLOWED_HOSTS`, and put
+port binding, set `NOSI_TOKEN`, add the name you browse to in `NOSI_ALLOWED_HOSTS`, and put
 it behind TLS (a reverse proxy or an SSH tunnel) — the token is sent in a plain header.
 
 ### API
@@ -129,7 +129,7 @@ The dashboard is a client of a JSON API under `/api/`. The OpenAPI schema is ser
 would load scripts from a CDN.
 
 ### Backups
-Everything AEGIS knows lives in the `aegis-data` volume: the SQLite database (scans, vault
+Everything NoSi knows lives in the `nosi-data` volume: the SQLite database (scans, vault
 manifest, audit log) and the vault payloads. Back up that volume to keep quarantined items
 restorable.
 
@@ -154,8 +154,8 @@ tests/            synthetic host builder + 40 tests (detection, decoys, actions,
 ### Running the tests
 
 ```bash
-docker build -t aegis:1.0.0 .
-docker run --rm -v "$PWD:/src" -w /src aegis:1.0.0 \
+docker build -t nosi:1.0.0 .
+docker run --rm -v "$PWD:/src" -w /src nosi:1.0.0 \
   sh -c "pip install -q -r requirements-dev.txt && python -m pytest -q"
 ```
 
