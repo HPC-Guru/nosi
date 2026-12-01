@@ -184,3 +184,20 @@ docker run --rm -v "$PWD:/src" -w /src nosi:1.0.0 \
   Docker Desktop file shares; quarantine still works because the file is moved away, but
   *Disable in place* there is only a rename.
 - **Rotate exposed keys at the provider.** Quarantining a `.env` doesn't revoke the key.
+
+---
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Detection is proven by file content, credential values are
+never stored, and every destructive path needs a guard and a test.
+
+## Security
+
+Found a vulnerability? Please report it privately — see [SECURITY.md](SECURITY.md), not a public
+issue. NoSi runs with broad filesystem access, so the guard rails and the credential redaction are
+the parts most worth scrutinising.
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE) — Copyright 2026 McCombs Enterprise LLC.
