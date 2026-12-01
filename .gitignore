@@ -3,3 +3,14 @@ __pycache__/
 .pytest_cache/
 .env
 fake_host/
+
+# Virtualenvs and node
+.venv/
+venv/
+node_modules/
+
+# Keys and certificates
+*.pem
+*.key
+*.p12
+*.pfx
